@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fixtures | Liga-Kampus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .role-badge { background-color: #d9534f; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-left: 8px; }
+        .status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; display: inline-block; }
+        .status-scheduled { background-color: #e3f2fd; color: #0d47a1; }
+        .status-completed { background-color: #e8f5e9; color: #1b5e20; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); justify-content: center; align-items: center; overflow-y: auto; }
+        .modal-content { background-color: #fff; padding: 25px; border-radius: 8px; width: 100%; max-width: 550px; box-shadow: 0 4px 8px rgba(0,0,0,0.2); position: relative; max-height: 90vh; overflow-y: auto; }
+        .close-btn { color: #aaa; float: right; font-size: 24px; font-weight: bold; cursor: pointer; }
+        .close-btn:hover { color: #000; }
+        .btn-action { background-color: #f0ad4e; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; }
+        .btn-action:hover { background-color: #ec971f; }
+        .form-control { width: 100%; padding: 6px; border: 1px solid #ccc; border-radius: 4px; margin-top: 3px; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="dashboard.html">
+            <div class="logo"> ⚽ </div>
+            <div>LIGA-KAMPUS<small>INTER-FACULTY TOURNAMENT MANAGER</small></div>
+        </a>
+        <nav class="nav">
+            <a href="dashboard.html">Home</a>
+            <a href="logout">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <h2>Liga-Kampus <span class="role-badge">ADMIN</span></h2>
+        <p>Navigation</p>
+        <nav class="side-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="teams.html">Teams</a>
+            <a href="players.html">Players</a>
+            <a href="fixtures.html" class="active">Fixtures</a>
+            <a href="results.html">Results</a>
+            <a href="standings.html">Standings</a>
+            <a href="users.html">Users</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1>Match Fixtures</h1>
+                <p>Schedule and details of all upcoming and past matches.</p>
+            </div>
+            <button class="btn btn-green" onclick="openAddFixtureModal()">+ Schedule Match</button>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Home Team</th>
+                        <th>VS</th>
+                        <th>Away Team</th>
+                        <th>Date & Time</th>
+                        <th>Venue</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="fixturesTableBody">
+                    <tr><td colspan="8" style="text-align: center;">Loading fixtures from database...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<div id="editFixtureModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeEditModal()">&times;</span>
+        <h2 style="color: #07265b; margin-bottom: 5px; font-size: 1.2rem;">Complete Match & Enter Score</h2>
+        <p id="matchInfoText" style="margin-bottom: 15px; font-size: 0.9rem; color: #555;"></p>
+        
+        <form action="updateFixtureStatus" method="POST" id="scoreForm">
+            <input type="hidden" name="fixture_id" id="editFixtureId">
+
+            <div style="display: flex; gap: 15px; margin-bottom: 15px;">
+                <div style="flex: 1;">
+                    <label id="homeLabel" style="font-size: 0.85rem; font-weight: bold;">Home Score:</label>
+                    <input type="number" name="home_score" id="homeScoreInput" min="0" value="0" required class="form-control" onkeyup="updateScorerInputs()" onchange="updateScorerInputs()" oninput="updateScorerInputs()">
+                </div>
+                <div style="flex: 1;">
+                    <label id="awayLabel" style="font-size: 0.85rem; font-weight: bold;">Away Score:</label>
+                    <input type="number" name="away_score" id="awayScoreInput" min="0" value="0" required class="form-control" onkeyup="updateScorerInputs()" onchange="updateScorerInputs()" oninput="updateScorerInputs()">
+                </div>
+            </div>
+
+            <div id="scorersContainer" style="margin-bottom: 15px; max-height: 250px; overflow-y: auto; border: 1px solid #ddd; padding: 10px; border-radius: 4px; background-color: #f9f9f9;">
+                <p style="font-size: 0.85rem; color: #666; text-align: center; margin: 0;">Enter goals above to select goal scorers.</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <button type="submit" class="btn btn-green" style="flex: 1; padding: 10px;">Save & Complete</button>
+                <button type="button" class="btn" onclick="closeEditModal()" style="flex: 1; padding: 10px; background-color: #ccc; color: #333; border: none; border-radius: 4px; cursor: pointer;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="addFixtureModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeAddFixtureModal()">&times;</span>
+        <h2 style="color: #07265b; margin-bottom: 15px;">Schedule New Match</h2>
+        <form action="addFixture" method="POST" onsubmit="return validateTeams()">
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Home Team <span style="color: red;">*</span></label>
+                <select name="home_team_id" id="homeTeamSelect" required class="form-control">
+                    <option value="">-- Select Home Team --</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Away Team <span style="color: red;">*</span></label>
+                <select name="away_team_id" id="awayTeamSelect" required class="form-control">
+                    <option value="">-- Select Away Team --</option>
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Match Date <span style="color: red;">*</span></label>
+                <input type="date" name="match_date" required class="form-control">
+            </div>
+            <div class="form-group" style="margin-bottom: 15px;">
+                <label>Match Time <span style="color: red;">*</span></label>
+                <input type="time" name="match_time" required class="form-control">
+            </div>
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label>Venue / Stadium <span style="color: red;">*</span></label>
+                <input type="text" name="venue" placeholder="e.g. Padang A" required class="form-control">
+            </div>
+            <div style="display: flex; gap: 10px;">
+                <button type="submit" class="btn btn-green" style="flex: 1; padding: 10px;">Save Schedule</button>
+                <button type="button" class="btn" onclick="closeAddFixtureModal()" style="flex: 1; padding: 10px; background-color: #ccc; color: #333; border: none; border-radius: 4px; cursor: pointer;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let currentHomeTeam = '';
+    let currentAwayTeam = '';
+    let currentHomeTeamId = '';
+    let currentAwayTeamId = '';
+    let homePlayersList = [];
+    let awayPlayersList = [];
+
+    function openAddFixtureModal() {
+        document.getElementById('addFixtureModal').style.display = 'flex';
+        loadTeamsForDropdowns();
+    }
+    
+    function closeAddFixtureModal() { 
+        document.getElementById('addFixtureModal').style.display = 'none'; 
+    }
+
+    async function openEditModal(id, homeTeam, awayTeam, homeTeamId, awayTeamId) {
+        document.getElementById('editFixtureId').value = id;
+        currentHomeTeam = homeTeam;
+        currentAwayTeam = awayTeam;
+        currentHomeTeamId = homeTeamId;
+        currentAwayTeamId = awayTeamId;
+        
+        document.getElementById('matchInfoText').innerText = `Enter score for: ${homeTeam} vs ${awayTeam}`;
+        document.getElementById('homeLabel').innerText = homeTeam + " Score:";
+        document.getElementById('awayLabel').innerText = awayTeam + " Score:";
+        
+        document.getElementById('homeScoreInput').value = 0;
+        document.getElementById('awayScoreInput').value = 0;
+
+        // Tarik senarai pemain secara asynchronous dari pangkalan data
+        try {
+            const [resHome, resAway] = await Promise.all([
+                fetch(`getTeamPlayers?teamName=${encodeURIComponent(homeTeam)}`),
+                fetch(`getTeamPlayers?teamName=${encodeURIComponent(awayTeam)}`)
+            ]);
+            homePlayersList = await resHome.json();
+            awayPlayersList = await resAway.json();
+        } catch (e) {
+            console.error("Failed to load players list", e);
+            homePlayersList = [];
+            awayPlayersList = [];
+        }
+
+        updateScorerInputs();
+        document.getElementById('editFixtureModal').style.display = 'flex';
+    }
+
+    function closeEditModal() { 
+        document.getElementById('editFixtureModal').style.display = 'none'; 
+    }
+
+    function updateScorerInputs() {
+        const homeScore = parseInt(document.getElementById('homeScoreInput').value) || 0;
+        const awayScore = parseInt(document.getElementById('awayScoreInput').value) || 0;
+        const container = document.getElementById('scorersContainer');
+        container.innerHTML = '';
+
+        if (homeScore === 0 && awayScore === 0) {
+            container.innerHTML = '<p style="font-size: 0.85rem; color: #666; text-align: center; margin: 0;">Enter goals above to select goal scorers.</p>';
+            return;
+        }
+
+        let html = `<h4 style="font-size: 0.9rem; color: #07265b; margin-bottom: 8px; border-bottom: 1px solid #ddd; padding-bottom: 4px;">Select Goal Scorers:</h4>`;
+
+        // Penjaring Home Team
+        for (let i = 0; i < homeScore; i++) {
+            html += `<div style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 0.8rem; width: 140px; font-weight: bold; color: #333;">${currentHomeTeam} (Goal ${i+1}):</span>
+                <input type="hidden" name="scorer_team_id" value="${currentHomeTeamId}">
+                <select name="scorer_player_id" class="form-control" style="flex: 1;" required>
+                    <option value="">-- Select Scorer Player --</option>
+                    ${homePlayersList.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                </select>
+            </div>`;
+        }
+
+        // Penjaring Away Team
+        for (let i = 0; i < awayScore; i++) {
+            html += `<div style="margin-bottom: 8px; display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 0.8rem; width: 140px; font-weight: bold; color: #333;">${currentAwayTeam} (Goal ${i+1}):</span>
+                <input type="hidden" name="scorer_team_id" value="${currentAwayTeamId}">
+                <select name="scorer_player_id" class="form-control" style="flex: 1;" required>
+                    <option value="">-- Select Scorer Player --</option>
+                    ${awayPlayersList.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}
+                </select>
+            </div>`;
+        }
+
+        container.innerHTML = html;
+    }
+
+    function loadTeamsForDropdowns() {
+        fetch('getTeamsList')
+            .then(res => res.json())
+            .then(teams => {
+                const homeSelect = document.getElementById('homeTeamSelect');
+                const awaySelect = document.getElementById('awayTeamSelect');
+                homeSelect.innerHTML = '<option value="">-- Select Home Team --</option>';
+                awaySelect.innerHTML = '<option value="">-- Select Away Team --</option>';
+                teams.forEach(team => {
+                    homeSelect.add(new Option(team.name + " (" + team.faculty + ")", team.id));
+                    awaySelect.add(new Option(team.name + " (" + team.faculty + ")", team.id));
+                });
+            });
+    }
+
+    function validateTeams() {
+        if (document.getElementById('homeTeamSelect').value === document.getElementById('awayTeamSelect').value) {
+            alert("Home Team and Away Team cannot be the same!");
+            return false;
+        }
+        return true;
+    }
+
+    function loadAdminFixtures() {
+        fetch('getAdminFixtures')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('fixturesTableBody');
+                tbody.innerHTML = '';
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No match fixtures scheduled yet.</td></tr>';
+                    return;
+                }
+                data.forEach(match => {
+                    const row = document.createElement('tr');
+                    const isCompleted = match.status.startsWith('Completed');
+                    const statusClass = isCompleted ? 'status-completed' : 'status-scheduled';
+                    
+                    let actionBtn = `<button class="btn-action" onclick="openEditModal(${match.id}, '${match.homeTeam.replace(/'/g, "\\'")}', '${match.awayTeam.replace(/'/g, "\\'")}', '${match.homeTeamId}', '${match.awayTeamId}')">Edit Status</button>`;
+                    if (isCompleted) {
+                        actionBtn = `<span style="color: #666; font-size: 0.85rem;">Done</span>`;
+                    }
+
+                    row.innerHTML = `
+                        <td>${match.id}</td>
+                        <td><strong>${match.homeTeam}</strong></td>
+                        <td style="text-align: center;"><strong style="color: #888;">VS</strong></td>
+                        <td><strong>${match.awayTeam}</strong></td>
+                        <td>${match.matchDate}</td>
+                        <td>${match.venue}</td>
+                        <td><span class="status-badge ${statusClass}">${match.status}</span></td>
+                        <td>${actionBtn}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            });
+    }
+
+    window.onload = function() {
+        loadAdminFixtures();
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('status') === 'success') alert("Match scheduled successfully!");
+        if (urlParams.get('status') === 'updatesuccess') alert("Match completed, score and scorers saved successfully!");
+    };
+</script>
+</body>
+</html>

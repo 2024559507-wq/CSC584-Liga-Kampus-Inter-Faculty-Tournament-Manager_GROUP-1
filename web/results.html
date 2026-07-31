@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Results | Liga-Kampus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .role-badge { background-color: #d9534f; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-left: 8px; }
+        .status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; display: inline-block; background-color: #e8f5e9; color: #1b5e20; }
+        .score-box { background-color: #07265b; color: white; padding: 4px 12px; border-radius: 4px; font-weight: bold; font-size: 1rem; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="dashboard.html">
+            <div class="logo"> ⚽ </div>
+            <div>LIGA-KAMPUS<small>INTER-FACULTY TOURNAMENT MANAGER</small></div>
+        </a>
+        <nav class="nav">
+            <a href="dashboard.html">Home</a>
+            <a href="logout">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <h2>Liga-Kampus <span class="role-badge">ADMIN</span></h2>
+        <p>Navigation</p>
+        <nav class="side-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="teams.html">Teams</a>
+            <a href="players.html">Players</a>
+            <a href="fixtures.html">Fixtures</a>
+            <a href="results.html" class="active">Results</a>
+            <a href="standings.html">Standings</a>
+            <a href="users.html">Users</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <h1>Match Results</h1>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Home Team</th>
+                        <th style="text-align: center;">Score</th>
+                        <th>Away Team</th>
+                        <th>Date & Time</th>
+                        <th>Venue</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="resultsTableBody">
+                    <tr><td colspan="7" style="text-align: center;">Loading match results...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script>
+    function loadMatchResults() {
+        fetch('getAdminFixtures')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('resultsTableBody');
+                tbody.innerHTML = '';
+                
+                // Tapis perlawanan yang statusnya bermula dengan 'Completed'
+                const completedMatches = data.filter(match => match.status.startsWith('Completed'));
+
+                if (completedMatches.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No completed match results available yet.</td></tr>';
+                    return;
+                }
+
+                completedMatches.forEach(match => {
+                    const row = document.createElement('tr');
+                    
+                    
+                    let scoreText = "0 - 0";
+                    const matchScoreParts = match.status.match(/\((.*?)\)/);
+                    if (matchScoreParts && matchScoreParts[1]) {
+                        scoreText = matchScoreParts[1];
+                    }
+
+                    row.innerHTML = `
+                        <td>${match.id}</td>
+                        <td><strong>${match.homeTeam}</strong></td>
+                        <td style="text-align: center;"><span class="score-box">${scoreText}</span></td>
+                        <td><strong>${match.awayTeam}</strong></td>
+                        <td>${match.matchDate}</td>
+                        <td>${match.venue}</td>
+                        <td><span class="status-badge">Completed</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(err => {
+                console.error(err);
+                document.getElementById('resultsTableBody').innerHTML = '<tr><td colspan="7" style="text-align: center; color: red;">Failed to load results.</td></tr>';
+            });
+    }
+
+    window.onload = function() {
+        loadMatchResults();
+    };
+</script>
+</body>
+</html>

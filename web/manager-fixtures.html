@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Fixtures | Team Manager Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .role-badge { background-color: #0275d8; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-left: 8px; }
+        .status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; display: inline-block; }
+        .status-scheduled { background-color: #e3f2fd; color: #0d47a1; }
+        .status-completed { background-color: #e8f5e9; color: #1b5e20; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="manager-dashboard.html">
+            <div class="logo"> ⚽ </div>
+            <div>LIGA-KAMPUS<small>TEAM MANAGER PORTAL</small></div>
+        </a>
+        <nav class="nav">
+            <a href="manager-dashboard.html">Home</a>
+            <a href="logout">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <h2>Liga-Kampus <span class="role-badge">MANAGER</span></h2>
+        <p>Navigation</p>
+        <nav class="side-nav">
+            <a href="manager_dashboard.html">Register Team & Players</a>
+            <a href="manager-fixtures.html" class="active">Fixtures</a>
+            <a href="manager-results.html">Results</a>
+            <a href="manager-standings.html">Standings</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <h1>Match Fixtures</h1>
+            <p>Schedule of upcoming and scheduled tournament fixtures.</p>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Home Team</th>
+                        <th>VS</th>
+                        <th>Away Team</th>
+                        <th>Date & Time</th>
+                        <th>Venue</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="managerFixturesBody">
+                    <tr><td colspan="7" style="text-align: center;">Loading fixtures...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script>
+    function loadManagerFixtures() {
+        fetch('getAdminFixtures')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('managerFixturesBody');
+                tbody.innerHTML = '';
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No match fixtures available.</td></tr>';
+                    return;
+                }
+                data.forEach(match => {
+                    const row = document.createElement('tr');
+                    const isCompleted = match.status.startsWith('Completed');
+                    const statusClass = isCompleted ? 'status-completed' : 'status-scheduled';
+                    
+                    row.innerHTML = `
+                        <td>${match.id}</td>
+                        <td><strong>${match.homeTeam}</strong></td>
+                        <td style="text-align: center;"><strong style="color: #888;">VS</strong></td>
+                        <td><strong>${match.awayTeam}</strong></td>
+                        <td>${match.matchDate}</td>
+                        <td>${match.venue}</td>
+                        <td><span class="status-badge ${statusClass}">${match.status}</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(() => {
+                document.getElementById('managerFixturesBody').innerHTML = '<tr><td colspan="7" style="text-align: center; color: red;">Failed to load fixtures.</td></tr>';
+            });
+    }
+
+    window.onload = loadManagerFixtures;
+</script>
+</body>
+</html>

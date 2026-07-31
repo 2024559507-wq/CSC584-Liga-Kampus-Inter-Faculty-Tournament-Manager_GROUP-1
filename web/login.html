@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login | Liga-Kampus</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="index.html">
+            <div class="logo"> ⚽ </div>
+            <div>
+                LIGA-KAMPUS
+                <small>INTER-FACULTY TOURNAMENT MANAGER</small>
+            </div>
+        </a>
+        <nav class="nav">
+            <a href="index.html">Home</a>
+            <a href="login.html" class="active">Login</a>
+            <a href="register.html">Register</a>
+        </nav>
+    </div>
+</header>
+
+<section class="auth-page">
+    <form class="auth-card" action="login" method="POST">
+        <h1>Login</h1>
+        <p>Enter your email and password to access the system.</p>
+
+        <div class="form-group">
+            <label>Email <span class="required">*</span></label>
+            <input type="email" id="email" name="email" required placeholder="e.g. user@uitm.edu.my">
+        </div>
+
+        <div class="form-group">
+            <label>Password <span class="required">*</span></label>
+            <input type="password" name="password" required minlength="6" placeholder="Enter password">
+        </div>
+
+        <button type="submit" class="btn btn-blue" style="width: 100%;">Login</button>
+
+        <p style="margin-top: 15px; text-align: center;">
+            Don't have an account? <a href="register.html" style="color: var(--primary-blue); font-weight: bold;">Register here</a>
+        </p>
+    </form>
+</section>
+
+<script>
+    window.onload = function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const status = urlParams.get('status');
+
+    if (status === 'invalid') {
+        alert("⚠️ Login Failed!\n\nInvalid email or password.");
+    } else if (status === 'logout') {
+        alert("ℹ️ You have been logged out successfully.");
+    } else if (status === 'error') {
+        alert("❌ System Error!\n\nPlease try again later.");
+    }
+};
+</script>
+
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users | Liga-Kampus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .role-badge {
+            background-color: #d9534f;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="dashboard.html">
+            <div class="logo"> ⚽ </div>
+            <div>
+                LIGA-KAMPUS
+                <small>INTER-FACULTY TOURNAMENT MANAGER</small>
+            </div>
+        </a>
+        <nav class="nav">
+            <a href="dashboard.html">Home</a>
+            <a href="logout">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <h2>Liga-Kampus <span class="role-badge">ADMIN</span></h2>
+        <p>Navigation</p>
+        <nav class="side-nav">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="teams.html">Teams</a>
+            <a href="players.html">Players</a>
+            <a href="fixtures.html">Fixtures</a>
+            <a href="results.html">Results</a>
+            <a href="standings.html">Standings</a>
+            <a href="users.html" class="active">Users</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h1>System Users</h1>
+                <p>Manage system accounts and roles.</p>
+            </div>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Faculty</th>
+                        <th>Role</th>
+                    </tr>
+                </thead>
+                <tbody id="adminUsersTableBody">
+                    <tr>
+                        <td colspan="5" style="text-align: center;">Loading data from database...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script>
+    function loadAdminUsers() {
+        fetch('getAdminUsers')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("HTTP error! Status: " + response.status);
+                }
+                return response.json();
+            })
+            .then(data => {
+                const tbody = document.getElementById('adminUsersTableBody');
+                tbody.innerHTML = '';
+
+                if (data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No users found in database.</td></tr>';
+                    return;
+                }
+
+                data.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td><strong>${user.fullName}</strong></td>
+                        <td>${user.email}</td>
+                        <td>${user.faculty}</td>
+                        <td>${user.role}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching users:', error);
+                document.getElementById('adminUsersTableBody').innerHTML = 
+                    '<tr><td colspan="5" style="text-align: center; color: red;">Failed to load users from database.</td></tr>';
+            });
+    }
+
+    window.onload = function() {
+        loadAdminUsers();
+    };
+</script>
+
+</body>
+</html>

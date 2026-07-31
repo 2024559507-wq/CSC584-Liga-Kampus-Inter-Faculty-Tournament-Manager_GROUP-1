@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manager Portal | Liga-Kampus</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .player-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+        .player-row input, 
+        .player-row select {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 0.95rem;
+        }
+        .btn-remove {
+            background-color: #d9534f;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-remove:hover {
+            background-color: #c9302c;
+        }
+        .role-badge {
+            background-color: #0275d8;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="index.html">
+            <div class="logo"> ⚽ </div>
+            <div>
+                LIGA-KAMPUS
+                <small>INTER-FACULTY TOURNAMENT MANAGER</small>
+            </div>
+        </a>
+        <nav class="nav">
+            <a href="#" onclick="confirmLogout(event)">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <h2>Liga-Kampus <span class="role-badge">MANAGER</span></h2>
+        <p>Navigation</p>
+        <nav class="side-nav">
+            <a href="manager_dashboard.html" class="active">Register Team & Players</a>
+            <a href="manager-fixtures.html">Fixtures</a>
+            <a href="manager-results.html">Results</a>
+            <a href="manager-standings.html">Standings</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <div>
+                <h1>Team & Player Registration</h1>
+                <p>Register your faculty team and list your tournament players.</p>
+            </div>
+        </div>
+
+        <div class="card" style="max-width: 750px; margin: 0 auto;">
+            <form action="registerTeamPlayers" method="POST">
+                
+                <h3 style="color: #07265b; margin-bottom: 15px; border-bottom: 2px solid #eee; padding-bottom: 8px;">1. Team Information</h3>
+                
+                <div class="form-group">
+                    <label>Team Name <span class="required">*</span></label>
+                    <input type="text" name="team_name" required placeholder="e.g. Engineering FC">
+                </div>
+
+                <div class="form-group">
+                    <label>Faculty <span class="required">*</span></label>
+                    <select name="faculty" required>
+                        <option value="">-- Select Faculty --</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Business">Business</option>
+                        <option value="Information Technology">Information Technology</option>
+                        <option value="Science">Science</option>
+                        <option value="Arts">Arts</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Manager Name <span class="required">*</span></label>
+                    <input type="text" name="manager_name" required placeholder="Enter your full name">
+                </div>
+
+                <h3 style="color: #07265b; margin: 25px 0 15px 0; border-bottom: 2px solid #eee; padding-bottom: 8px;">2. Player Roster</h3>
+                <p style="font-size: 0.85rem; color: #666; margin-bottom: 15px;">Add the players who will represent your team.</p>
+
+                <div id="playerContainer">
+                    <div class="player-row">
+                        <input type="text" name="player_names[]" required placeholder="Player Name">
+                        
+                        <select name="player_positions[]" required style="max-width: 180px;">
+                            <option value="">-- Select Position --</option>
+                            <option value="Goalkeeper">Goalkeeper (GK)</option>
+                            <option value="Defender">Defender (DF)</option>
+                            <option value="Midfielder">Midfielder (MF)</option>
+                            <option value="Forward">Forward (FW)</option>
+                        </select>
+
+                        <input type="number" name="player_jerseys[]" required placeholder="Jersey No" style="max-width: 110px;">
+                        <button type="button" class="btn-remove" onclick="removePlayerRow(this)" style="display:none;">X</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn btn-blue" onclick="addPlayerRow()" style="margin-top: 10px;">+ Add Another Player</button>
+
+                <div style="margin-top: 30px; border-top: 1px solid #eee; padding-top: 20px;">
+                    <button type="submit" class="btn btn-green" style="width: 100%; padding: 12px; font-size: 1rem;">Submit Team & Player Registration</button>
+                </div>
+
+            </form>
+        </div>
+    </main>
+</div>
+
+<script>
+    function addPlayerRow() {
+        const container = document.getElementById('playerContainer');
+        const newRow = document.createElement('div');
+        newRow.className = 'player-row';
+        newRow.innerHTML = `
+            <input type="text" name="player_names[]" required placeholder="Player Name">
+            <select name="player_positions[]" required style="max-width: 180px;">
+                <option value="">-- Select Position --</option>
+                <option value="Goalkeeper">Goalkeeper (GK)</option>
+                <option value="Defender">Defender (DF)</option>
+                <option value="Midfielder">Midfielder (MF)</option>
+                <option value="Forward">Forward (FW)</option>
+            </select>
+            <input type="number" name="player_jerseys[]" required placeholder="Jersey No" style="max-width: 110px;">
+            <button type="button" class="btn-remove" onclick="removePlayerRow(this)">X</button>
+        `;
+        container.appendChild(newRow);
+        updateRemoveButtons();
+    }
+
+    function removePlayerRow(button) {
+        button.parentElement.remove();
+        updateRemoveButtons();
+    }
+
+    function updateRemoveButtons() {
+        const rows = document.querySelectorAll('.player-row');
+        rows.forEach((row) => {
+            const removeBtn = row.querySelector('.btn-remove');
+            if (rows.length > 1) {
+                removeBtn.style.display = 'inline-block';
+            } else {
+                removeBtn.style.display = 'none';
+            }
+        });
+    }
+
+    function confirmLogout(event) {
+        event.preventDefault();
+        if (confirm("Are you sure you want to log out?")) {
+            window.location.href = "logout";
+        }
+    }
+
+    window.onload = function() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const status = urlParams.get('status');
+        if (status === 'success') {
+            alert("Success: Team and players registered successfully!");
+        } else if (status === 'error') {
+            alert("Error: Failed to register team and players.");
+        }
+    }
+</script>
+
+</body>
+</html>

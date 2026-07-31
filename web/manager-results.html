@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Match Results | Team Manager Portal</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .role-badge { background-color: #0275d8; color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; margin-left: 8px; }
+        .status-badge { padding: 4px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: bold; display: inline-block; background-color: #e8f5e9; color: #1b5e20; }
+        .score-box { background-color: #07265b; color: white; padding: 4px 12px; border-radius: 4px; font-weight: bold; font-size: 1rem; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+<header class="topbar">
+    <div class="container topbar-inner">
+        <a class="brand" href="manager-dashboard.html">
+            <div class="logo"> ⚽ </div>
+            <div>LIGA-KAMPUS<small>TEAM MANAGER PORTAL</small></div>
+        </a>
+        <nav class="nav">
+            <a href="manager-dashboard.html">Home</a>
+            <a href="logout">Logout</a>
+        </nav>
+    </div>
+</header>
+
+<div class="app-shell">
+    <aside class="sidebar">
+        <h2>Liga-Kampus <span class="role-badge">MANAGER</span></h2>
+        <p>Navigation</p>
+        <nav class="side-nav">
+            <a href="manager_dashboard.html" >Register Team & Players</a>
+            <a href="manager-fixtures.html">Fixtures</a>
+            <a href="manager-results.html" class="active">Results</a>
+            <a href="manager-standings.html">Standings</a>
+        </nav>
+    </aside>
+
+    <main class="main">
+        <div class="page-header">
+            <h1>Match Results</h1>
+            <p>Official scores and match outcomes.</p>
+        </div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Home Team</th>
+                        <th style="text-align: center;">Score</th>
+                        <th>Away Team</th>
+                        <th>Date & Time</th>
+                        <th>Venue</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="managerResultsBody">
+                    <tr><td colspan="7" style="text-align: center;">Loading results...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+<script>
+    function loadManagerResults() {
+        fetch('getAdminFixtures')
+            .then(res => res.json())
+            .then(data => {
+                const tbody = document.getElementById('managerResultsBody');
+                tbody.innerHTML = '';
+                
+                const completedMatches = data.filter(m => m.status.startsWith('Completed'));
+
+                if (completedMatches.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No completed match results yet.</td></tr>';
+                    return;
+                }
+
+                completedMatches.forEach(match => {
+                    const row = document.createElement('tr');
+                    let scoreText = "0 - 0";
+                    const scoreMatch = match.status.match(/\((.*?)\)/);
+                    if (scoreMatch && scoreMatch[1]) {
+                        scoreText = scoreMatch[1];
+                    }
+
+                    row.innerHTML = `
+                        <td>${match.id}</td>
+                        <td><strong>${match.homeTeam}</strong></td>
+                        <td style="text-align: center;"><span class="score-box">${scoreText}</span></td>
+                        <td><strong>${match.awayTeam}</strong></td>
+                        <td>${match.matchDate}</td>
+                        <td>${match.venue}</td>
+                        <td><span class="status-badge">Completed</span></td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(() => {
+                document.getElementById('managerResultsBody').innerHTML = '<tr><td colspan="7" style="text-align: center; color: red;">Failed to load results.</td></tr>';
+            });
+    }
+
+    window.onload = loadManagerResults;
+</script>
+</body>
+</html>
